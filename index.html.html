@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌐 HTML Quest: La Construcción de tu Concierge</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fira+Code:wght@400;500&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05051a; --surface:#0d0d30; --card:#121240; --border:#1e1e60;
+  --cyan:#00e5ff; --purple:#b44dff; --green:#3aff88; --gold:#ffd700;
+  --red:#ff4466; --orange:#ff8c00; --text:#d0d8ff; --muted:#6060a0;
+  --codebg:#080820;
+  --pixel:'Press Start 2P',monospace; --code:'Fira Code',Consolas,monospace; --ui:'Nunito',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--ui);min-height:100vh;overflow-x:hidden;}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.star{position:absolute;border-radius:50%;background:white;animation:twinkle linear infinite;}
+@keyframes twinkle{0%,100%{opacity:.15;}50%{opacity:.75;}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+@keyframes starPop{0%{transform:scale(0);opacity:0;}70%{transform:scale(1.4);opacity:1;}100%{transform:scale(1);opacity:1;}}
+@keyframes slideIn{from{transform:translateY(18px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.screen{display:none;min-height:100vh;position:relative;z-index:1;}
+.screen.active{display:flex;flex-direction:column;}
+
+#intro{align-items:center;justify-content:center;text-align:center;padding:2rem;}
+.intro-inner{max-width:720px;width:100%;animation:slideIn .6s ease;}
+.logo-pixel{font-family:var(--pixel);font-size:clamp(.85rem,3.2vw,1.5rem);color:var(--cyan);text-shadow:0 0 40px rgba(0,229,255,.4);line-height:2;}
+.logo-emoji{font-size:clamp(2.6rem,9vw,4.5rem);display:block;margin:.5rem auto;animation:float 3s ease-in-out infinite;}
+.logo-sub{font-family:var(--pixel);font-size:clamp(.32rem,1.3vw,.55rem);color:var(--purple);letter-spacing:3px;margin-bottom:1.4rem;}
+.intro-desc{font-size:1rem;line-height:1.7;margin-bottom:1.3rem;color:var(--text);}
+.chip-row{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin:1rem 0 1.4rem;}
+.chip{background:var(--card);border:1px solid var(--border);border-radius:50px;padding:.35rem .8rem;font-size:.78rem;}
+
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.8rem 1.8rem;border:none;border-radius:50px;font-family:var(--pixel);font-size:.55rem;cursor:pointer;transition:all .2s;text-decoration:none;line-height:1;}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#000;}
+.btn-primary:hover{transform:scale(1.05);box-shadow:0 0 35px rgba(0,229,255,.45);}
+.btn-secondary{background:transparent;color:var(--cyan);border:2px solid var(--cyan);}
+.btn-secondary:hover{background:rgba(0,229,255,.1);}
+.btn-red{background:transparent;color:var(--red);border:2px solid var(--red);}
+.btn-red:hover{background:rgba(255,68,102,.1);}
+.btn-gold{background:transparent;color:var(--gold);border:2px solid var(--gold);}
+.btn-gold:hover{background:rgba(255,215,0,.1);}
+.btn-sm{padding:.45rem 1rem;font-size:.46rem;}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;}
+
+#map{padding:0;}
+.map-top{background:var(--surface);border-bottom:1px solid var(--border);padding:.9rem 1.6rem;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;}
+.map-title{font-family:var(--pixel);font-size:.7rem;color:var(--gold);}
+.xp-wrap{display:flex;align-items:center;gap:.5rem;margin-left:auto;}
+.xp-label{font-family:var(--pixel);font-size:.42rem;color:var(--gold);}
+.xp-bar{width:150px;height:10px;background:var(--card);border-radius:5px;overflow:hidden;border:1px solid var(--gold);}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--gold),#ff8800);border-radius:5px;transition:width .6s ease;}
+.progress-strip{height:4px;background:var(--border);}
+.progress-strip-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .6s ease;}
+.map-body{padding:1.3rem 1.6rem;overflow-y:auto;}
+.world-section{margin-bottom:2.2rem;}
+.world-label{font-family:var(--pixel);font-size:.48rem;margin-bottom:.9rem;padding:.55rem .9rem;border-left:3px solid;border-radius:0 8px 8px 0;}
+.levels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.9rem;}
+.lvl-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.05rem;cursor:pointer;transition:all .22s;position:relative;animation:slideIn .4s ease;}
+.lvl-card:hover:not(.locked){transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.lvl-card.done{border-color:var(--green);}
+.lvl-card.locked{opacity:.42;cursor:not-allowed;}
+.lvl-badge{position:absolute;top:.65rem;right:.65rem;font-family:var(--pixel);font-size:.38rem;color:var(--gold);}
+.lvl-emoji{font-size:1.9rem;margin-bottom:.35rem;}
+.lvl-num{font-family:var(--pixel);font-size:.36rem;color:var(--muted);margin-bottom:.2rem;}
+.lvl-name{font-weight:800;font-size:.88rem;margin-bottom:.3rem;}
+.lvl-concept{font-family:var(--code);font-size:.66rem;background:rgba(0,229,255,.1);color:var(--cyan);padding:.12rem .45rem;border-radius:4px;display:inline-block;margin-bottom:.4rem;}
+.stars-row{display:flex;gap:2px;}
+.star-i{font-size:.85rem;color:var(--muted);}
+.star-i.on{color:var(--gold);}
+.lock-note{margin-top:.35rem;font-size:.66rem;color:var(--muted);}
+
+#level{padding:0;height:100vh;overflow:hidden;}
+.lvl-hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:.7rem 1.2rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;flex-shrink:0;}
+.back-btn{background:transparent;border:1px solid var(--border);color:var(--text);padding:.32rem .7rem;border-radius:8px;cursor:pointer;font-family:var(--ui);font-size:.78rem;}
+.back-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.lvl-hdr-info{flex:1;min-width:120px;}
+.lvl-hdr-title{font-family:var(--pixel);font-size:.56rem;color:var(--gold);}
+.lvl-hdr-concept{font-family:var(--code);font-size:.68rem;color:var(--cyan);margin-top:.12rem;}
+.lvl-body{display:grid;grid-template-columns:1fr 1fr;flex:1;overflow:hidden;}
+@media(max-width:860px){.lvl-body{grid-template-columns:1fr;overflow-y:auto;}#level{height:auto;}.editor-panel{min-height:640px;}}
+.mission-panel{background:var(--surface);border-right:1px solid var(--border);padding:1.1rem;overflow-y:auto;display:flex;flex-direction:column;gap:.9rem;}
+.panel-label{font-family:var(--pixel);font-size:.42rem;margin-bottom:.2rem;}
+.story-box{background:rgba(180,77,255,.06);border:1px solid rgba(180,77,255,.25);border-radius:10px;padding:.85rem;font-size:.84rem;line-height:1.6;}
+.why-box{background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.25);border-radius:10px;padding:.85rem;font-size:.84rem;line-height:1.6;}
+.obj-title{font-family:var(--pixel);font-size:.42rem;color:var(--cyan);margin-bottom:.35rem;}
+.obj-text{font-size:.84rem;line-height:1.55;}
+.tests-title{font-family:var(--pixel);font-size:.42rem;color:var(--green);margin-bottom:.45rem;}
+.tc-row{background:var(--card);border:1px solid transparent;border-radius:8px;padding:.4rem .65rem;margin-bottom:.32rem;font-size:.8rem;display:flex;align-items:center;gap:.4rem;transition:border-color .3s;}
+.tc-row.pass{border-color:var(--green);}
+.tc-row.fail{border-color:var(--red);}
+.tc-status{min-width:1.1rem;text-align:right;}
+.tip-box{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.2);border-radius:8px;padding:.55rem .75rem;font-size:.74rem;color:var(--muted);line-height:1.5;}
+
+.editor-panel{display:flex;flex-direction:column;overflow:hidden;background:var(--codebg);}
+.editor-bar{background:#0a0a25;padding:.5rem .9rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;gap:.5rem;}
+.editor-lang{font-family:var(--pixel);font-size:.38rem;color:var(--muted);}
+.run-btn{background:linear-gradient(135deg,var(--green),#00cc55);color:#000;border:none;padding:.42rem 1.1rem;border-radius:6px;font-family:var(--pixel);font-size:.46rem;cursor:pointer;}
+.run-btn:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(58,255,136,.4);}
+textarea#codeInput{width:100%;height:170px;background:transparent;border:none;outline:none;color:#c8d8ff;font-family:var(--code);font-size:.78rem;line-height:1.5;padding:.6rem .8rem;resize:vertical;tab-size:2;flex-shrink:0;}
+.preview-wrap{border-top:1px solid var(--border);flex-shrink:0;position:relative;}
+.preview-bar{background:#e9edef;color:#556;display:flex;align-items:center;gap:6px;padding:.4rem .7rem;font-size:.7rem;}
+.preview-dot{width:8px;height:8px;border-radius:50%;}
+.preview-url{background:white;border-radius:12px;padding:2px 10px;font-size:.68rem;color:#789;margin-left:6px;flex:1;}
+iframe#previewFrame{width:100%;height:150px;border:none;background:white;display:block;}
+.preview-empty-msg{position:absolute;left:0;right:0;bottom:0;height:150px;display:none;align-items:center;justify-content:center;text-align:center;padding:.8rem 1.1rem;font-size:.72rem;line-height:1.4;color:#667;background:rgba(255,255,255,.94);font-family:'Nunito',sans-serif;}
+.terminal{flex:1;background:#030312;border-top:1px solid var(--border);padding:.55rem .8rem;overflow-y:auto;min-height:80px;}
+.term-hdr{font-family:var(--pixel);font-size:.36rem;color:var(--muted);margin-bottom:.35rem;}
+.tl{font-family:var(--code);font-size:.72rem;margin-bottom:.15rem;line-height:1.4;}
+.tl.ok{color:#80ff90;}.tl.err{color:var(--red);}.tl.info{color:var(--cyan);}.tl.warn{color:var(--gold);}
+
+#results{align-items:center;justify-content:center;text-align:center;padding:2rem;}
+.res-inner{max-width:480px;width:100%;animation:slideIn .5s ease;}
+.res-emoji{font-size:3.6rem;display:block;margin-bottom:.7rem;animation:float 2.5s ease-in-out infinite;}
+.res-title{font-family:var(--pixel);font-size:.9rem;color:var(--gold);margin-bottom:.5rem;}
+.res-sub{font-size:.9rem;line-height:1.5;margin-bottom:.9rem;}
+.stars-award{display:flex;justify-content:center;gap:.5rem;font-size:2.2rem;margin:.9rem 0;}
+.sa{opacity:0;animation:starPop .35s ease-out forwards;}
+.res-xp{font-family:var(--pixel);font-size:.68rem;color:var(--gold);margin:.5rem 0;}
+.res-table{background:var(--card);border-radius:12px;padding:.75rem 1.3rem;margin:1rem auto;text-align:left;}
+.rt-row{display:flex;justify-content:space-between;align-items:center;padding:.28rem 0;font-size:.84rem;border-bottom:1px solid var(--border);}
+.rt-row:last-child{border-bottom:none;}
+.res-btns{display:flex;gap:.7rem;justify-content:center;margin-top:1.3rem;flex-wrap:wrap;}
+
+#trophy{align-items:center;justify-content:center;text-align:center;padding:2rem;}
+.trophy-inner{max-width:600px;width:100%;animation:slideIn .5s ease;}
+.trophy-title{font-family:var(--pixel);font-size:clamp(.6rem,2.6vw,1rem);color:var(--gold);line-height:2;margin:1rem 0;}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.7rem;margin:1.3rem 0;}
+.badge-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem .7rem;text-align:center;}
+.badge-card.earned{border-color:var(--gold);background:rgba(255,215,0,.08);}
+.badge-icon{font-size:1.8rem;display:block;margin-bottom:.35rem;}
+.badge-name{font-size:.7rem;font-weight:700;}
+.badge-card.earned .badge-name{color:var(--gold);}
+.badge-desc{font-size:.64rem;color:var(--muted);margin-top:.2rem;}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:200;padding:1rem;}
+.modal-box{background:var(--card);border-radius:18px;padding:1.7rem;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;}
+.modal-title{font-family:var(--pixel);font-size:.6rem;margin-bottom:.9rem;}
+.hint-item{background:rgba(255,215,0,.06);border-left:3px solid var(--gold);padding:.5rem .75rem;margin-bottom:.4rem;border-radius:0 8px 8px 0;font-size:.84rem;line-height:1.55;}
+.sol-code{background:var(--codebg);padding:.9rem;border-radius:8px;font-family:var(--code);font-size:.76rem;color:#a0c0ff;white-space:pre-wrap;overflow-x:auto;border:1px solid var(--border);margin:.5rem 0 1rem;}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars-bg"></div>
+
+<div id="intro" class="screen active">
+<div class="intro-inner">
+  <div class="logo-pixel">🌐 HTML QUEST</div>
+  <span class="logo-emoji" role="img" aria-label="planeta">🪐</span>
+  <div class="logo-sub">LA CONSTRUCCIÓN DE TU CONCIERGE</div>
+  <p class="intro-desc">
+    Vas a construir, de a un ladrillo por vez, la misma página que estás armando en la Misión 1.
+    En cada nivel aprendés <strong style="color:var(--cyan)">una sola etiqueta nueva</strong>,
+    por qué existe, y para qué sirve de verdad — no solo cómo escribirla.
+  </p>
+  <div class="chip-row">
+    <div class="chip">⚡ 22 Niveles</div>
+    <div class="chip">🌍 7 Mundos</div>
+    <div class="chip">⭐ Sistema de Estrellas</div>
+    <div class="chip">🏆 9 Logros</div>
+    <div class="chip">🌐 HTML real</div>
+    <div class="chip">💡 Pistas integradas</div>
+  </div>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-primary" id="btnStart">▶ ¡COMENZAR!</button>
+    <button class="btn btn-secondary" id="btnIntroTrophy">🏆 Logros</button>
+  </div>
+</div>
+</div>
+
+<div id="map" class="screen">
+  <div class="map-top">
+    <div class="map-title">🗺️ MAPA DE MUNDOS</div>
+    <div class="xp-wrap">
+      <span class="xp-label">XP:</span>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      <span class="xp-label" id="xpCount">0</span>
+    </div>
+    <button class="btn btn-secondary btn-sm" id="btnMapMenu">← MENÚ</button>
+    <button class="btn btn-gold btn-sm" id="btnMapTrophy">🏆</button>
+  </div>
+  <div class="progress-strip"><div class="progress-strip-fill" id="mapProgress" style="width:0%"></div></div>
+  <div style="text-align:center;padding:.4rem 0;">
+    <button class="btn btn-secondary btn-sm" id="btnJumpLevel" style="font-size:.6rem;opacity:.85;">⏩ Recuperar progreso (se te reinició el nivel)</button>
+  </div>
+  <div class="map-body" id="mapBody"></div>
+</div>
+
+<div id="level" class="screen">
+  <div class="lvl-hdr">
+    <button class="back-btn" id="btnBackToMap">← Mapa</button>
+    <div class="lvl-hdr-info">
+      <div class="lvl-hdr-title" id="lhTitle">Nivel 1</div>
+      <div class="lvl-hdr-concept" id="lhConcept">DOCTYPE</div>
+    </div>
+    <button class="btn btn-gold btn-sm" id="btnHint">💡 Pista</button>
+    <button class="btn btn-red btn-sm" id="btnSolution">👁️ Solución</button>
+  </div>
+  <div class="lvl-body">
+    <div class="mission-panel">
+      <div>
+        <div class="panel-label" style="color:var(--purple)">📋 MISIÓN</div>
+        <div class="story-box" id="lStory"></div>
+      </div>
+      <div>
+        <div class="panel-label" style="color:var(--gold)">🤔 POR QUÉ IMPORTA</div>
+        <div class="why-box" id="lWhy"></div>
+      </div>
+      <div>
+        <div class="obj-title">🎯 OBJETIVO</div>
+        <div class="obj-text" id="lObj"></div>
+      </div>
+      <div>
+        <div class="tests-title">✅ CÓMO SABÉS QUE VAS BIEN</div>
+        <div id="lTests"></div>
+      </div>
+      <div class="tip-box" id="lTip"></div>
+    </div>
+    <div class="editor-panel">
+      <div class="editor-bar">
+        <span class="editor-lang">🌐 index.html — Editor</span>
+        <button class="run-btn" id="runBtn">▶ COMPROBAR</button>
+      </div>
+      <textarea id="codeInput" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      <div class="preview-wrap">
+        <div class="preview-bar">
+          <span class="preview-dot" style="background:#ccc;"></span>
+          <span class="preview-dot" style="background:#ccc;"></span>
+          <span class="preview-dot" style="background:#ccc;"></span>
+          <span class="preview-url">127.0.0.1:5500</span>
+        </div>
+        <iframe id="previewFrame" sandbox="allow-same-origin"></iframe>
+        <div class="preview-empty-msg" id="previewEmptyMsg">👀 Tu página no muestra nada visible todavía. Si estás en las primeras etapas (head, meta, body vacío) es normal — esas partes no se ven en pantalla. Si ya deberías ver texto, revisá que esté adentro de &lt;body&gt;.</div>
+      </div>
+      <div class="terminal">
+        <div class="term-hdr">RESULTADO</div>
+        <div id="termContent"><div class="tl info">▶ Escribí tu código y hacé clic en COMPROBAR.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="results" class="screen">
+<div class="res-inner">
+  <span class="res-emoji" id="resEmoji">🏆</span>
+  <div class="res-title" id="resTitle">¡NIVEL COMPLETADO!</div>
+  <div class="res-sub" id="resSub"></div>
+  <div class="stars-award" id="resStars"></div>
+  <div class="res-xp" id="resXP">+10 XP</div>
+  <div class="res-table" id="resTable"></div>
+  <div class="res-btns">
+    <button class="btn btn-secondary" id="btnResultsMap">🗺️ MAPA</button>
+    <button class="btn btn-primary" id="nextBtn">SIGUIENTE ▶</button>
+  </div>
+</div>
+</div>
+
+<div id="trophy" class="screen">
+<div class="trophy-inner">
+  <div style="font-size:3.6rem;animation:float 3s ease-in-out infinite;">🏆</div>
+  <div class="trophy-title">SALA DE LOGROS</div>
+  <div class="badges-grid" id="badgesGrid"></div>
+  <div style="margin-top:1rem;">
+    <span class="xp-label" style="font-size:.55rem;">XP TOTAL: </span>
+    <span id="trophyXP" style="font-family:var(--pixel);font-size:.65rem;color:var(--gold);">0</span>
+    <span class="xp-label" style="font-size:.55rem;"> / </span>
+    <span id="trophyMax" style="font-family:var(--pixel);font-size:.65rem;color:var(--muted);">0</span>
+  </div>
+  <div style="margin-top:1.4rem;display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-secondary" id="btnTrophyMap">🗺️ MAPA</button>
+    <button class="btn btn-red btn-sm" id="btnResetGame">🔄 Reiniciar todo</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-overlay" id="hintModal">
+  <div class="modal-box" style="border:1px solid var(--gold);">
+    <div class="modal-title" style="color:var(--gold);">💡 PISTAS DEL NIVEL</div>
+    <div id="hintContent"></div>
+    <button class="btn btn-gold btn-sm" id="btnHintClose" style="margin-top:.7rem;width:100%;">✓ Entendido</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="solutionModal">
+  <div class="modal-box" style="border:1px solid var(--red);">
+    <div class="modal-title" style="color:var(--red);">👁️ SOLUCIÓN DE REFERENCIA</div>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:.5rem;">Intentalo primero. Si la mirás, este nivel te va a dar menos estrellas.</p>
+    <div class="sol-code" id="solContent"></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+      <button class="btn btn-secondary btn-sm" id="btnCopySolution" style="flex:1;">📋 Copiar al editor</button>
+      <button class="btn btn-red btn-sm" id="btnSolutionClose" style="flex:1;">✓ Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+var WORLDS = [
+  {id:1, name:"Mundo 1: Los cimientos invisibles", emoji:"🏗️", color:"#00e5ff"},
+  {id:2, name:"Mundo 2: Tu primer contenido visible", emoji:"📝", color:"#b44dff"},
+  {id:3, name:"Mundo 3: Listas y organización", emoji:"📋", color:"#3aff88"},
+  {id:4, name:"Mundo 4: Enlaces al resto de internet", emoji:"🔗", color:"#ffd700"},
+  {id:5, name:"Mundo 5: Dar énfasis", emoji:"✨", color:"#ff8c00"},
+  {id:6, name:"Mundo 6: Citas, imágenes y cierre", emoji:"🖼️", color:"#ff4466"},
+  {id:7, name:"Mundo 7: El desafío final", emoji:"⚔️", color:"#ffd700"}
+];
+
+function h(label, test){ return {label:label, test:test}; }
+function closes(code, tag){ return new RegExp('</'+tag+'\\s*>','i').test(code); }
+function closesCount(code, tag){ var m = code.match(new RegExp('</'+tag+'\\s*>','gi')); return m ? m.length : 0; }
+
+var LEVELS = [
+{
+  id:1, world:1, emoji:"📄", title:"La primera línea", concept:"<!DOCTYPE html>", xp:10,
+  story:"Antes de escribir un solo título, el navegador necesita saber una cosa: ¿con qué reglas tiene que leer este documento?",
+  why:"Sin esta línea, algunos navegadores usan un modo antiguo de los años 90 (\"quirks mode\") que puede mostrar tamaños y espaciados rotos. &lt;!DOCTYPE html&gt; le dice \"usá las reglas modernas de HTML5\". Va siempre primero, nunca lleva cierre, y nunca se toca.",
+  objective:"Escribí, como única línea de tu documento: &lt;!DOCTYPE html&gt;",
+  tip:"No lleva etiqueta de cierre (no existe &lt;/!DOCTYPE&gt;). Es la única línea del archivo por ahora.",
+  hints:["Se escribe todo junto, sin espacios raros: &lt;!DOCTYPE html&gt;", "Fijate que HTML esté en mayúsculas y que no le falte el signo de exclamación."],
+  starter:"",
+  solution:"<!DOCTYPE html>",
+  checks:[ h("Escribiste &lt;!DOCTYPE html&gt;", function(code,doc){ return doc.doctype !== null; }) ]
+},
+{
+  id:2, world:1, emoji:"🎪", title:"La carpa que envuelve todo", concept:"<html lang=\"es\">", xp:10,
+  story:"Ahora necesitás una carpa gigante que contenga absolutamente todo el resto de tu página, de punta a punta.",
+  why:"&lt;html&gt; envuelve TODO tu documento. El atributo lang le dice al navegador (y a lectores de pantalla o traductores automáticos) en qué idioma está escrito. Sin declararlo, un lector de pantalla podría leer tu español con acento de robot en inglés.",
+  objective:"Después del DOCTYPE, agregá &lt;html lang=\"es\"&gt; y su cierre &lt;/html&gt;.",
+  tip:"Toda etiqueta que abre necesita su cierre. &lt;html lang=\"es\"&gt; abre, &lt;/html&gt; cierra.",
+  hints:["El atributo lang va adentro de la etiqueta de apertura, entre comillas: lang=\"es\"", "No te olvides del cierre &lt;/html&gt; al final del archivo."],
+  starter:"<!DOCTYPE html>\n<!-- Agregá la etiqueta html acá, envolviendo todo lo que sigue -->\n",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n\n</html>",
+  checks:[
+    h("&lt;html&gt; tiene lang=\"es\"", function(code,doc){ var el=doc.documentElement; return !!el && (el.getAttribute("lang")||"").toLowerCase()==="es"; }),
+    h("Cerraste con &lt;/html&gt;", function(code){ return closes(code,"html"); })
+  ]
+},
+{
+  id:3, world:1, emoji:"🎫", title:"Lo que ve la pestaña", concept:"<head> + <title>", xp:10,
+  story:"Tu página necesita un nombre que aparezca en la pestaña del navegador — muy útil para encontrarla entre las otras diez pestañas abiertas.",
+  why:"&lt;head&gt; es una sección invisible: nada de lo que hay ahí se ve en la pantalla de la página. Adentro va &lt;title&gt;, el único texto de head que SÍ se ve, pero arriba, en la pestaña, no en el cuerpo de la página.",
+  objective:"Adentro de &lt;html&gt;, agregá estas 4 etiquetas en este orden: &lt;head&gt;, después &lt;title&gt;, con tu texto adentro, después su cierre &lt;/title&gt;, y por último el cierre &lt;/head&gt;.",
+  tip:"Acá abrís y cerrás DOS etiquetas, una adentro de la otra: primero &lt;head&gt; (abre), adentro &lt;title&gt;tu texto&lt;/title&gt; (abre y cierra), y recién al final &lt;/head&gt; (cierra). Ojo: el cierre de title va ANTES que el cierre de head, no después.",
+  hints:["Estructura completa, con las 4 etiquetas: &lt;head&gt;&lt;title&gt;algo&lt;/title&gt;&lt;/head&gt;", "El texto de title puede ser cualquier cosa, como 'Mi Concierge', mientras no esté vacío.", "No te olvides de NINGUNO de los 2 cierres: &lt;/title&gt; y &lt;/head&gt;. Si falta uno, no va a andar."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n\n  <!-- Agregá head con un title adentro -->\n\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <title>Mi Concierge</title>\n</head>\n</html>",
+  checks:[
+    h("Hay un &lt;head&gt;", function(code,doc){ return !!doc.querySelector("head"); }),
+    h("Hay un &lt;title&gt; que no está vacío", function(code,doc){ return doc.title && doc.title.trim().length>0; }),
+    h("Cerraste &lt;/title&gt; y &lt;/head&gt;", function(code){ return closes(code,"title") && closes(code,"head"); })
+  ]
+},
+{
+  id:4, world:1, emoji:"🔤", title:"Por qué las tildes no se rompen", concept:"<meta charset=\"UTF-8\">", xp:10,
+  story:"Vas a escribir cosas como 'información' y 'Concierge de Planetary'. Sin esta línea, esas letras pueden aparecer rotas.",
+  why:"Sin meta charset, algunos navegadores no saben interpretar tildes ni la ñ, y en vez de 'información' podrías ver algo como 'informaciÃ³n'. UTF-8 es el sistema que sabe representar todos los caracteres del español (y de casi cualquier idioma).",
+  objective:"Adentro de &lt;head&gt;, antes de &lt;title&gt;, agregá &lt;meta charset=\"UTF-8\"&gt;.",
+  tip:"meta charset no lleva etiqueta de cierre, es una sola línea. Va primero dentro de head, antes que title.",
+  hints:["Se escribe exactamente: &lt;meta charset=\"UTF-8\"&gt;", "Va como primera línea adentro de &lt;head&gt;, antes del title."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <!-- Agregá meta charset acá, antes del title -->\n  <title>Mi Concierge</title>\n</head>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n</html>",
+  checks:[ h("Hay &lt;meta charset=\"UTF-8\"&gt; dentro de head", function(code){ return /<meta[^>]*charset\s*=\s*["']utf-8["']/i.test(code); }) ]
+},
+{
+  id:5, world:1, emoji:"👁️", title:"Donde vive lo que sí se ve", concept:"<body>", xp:10,
+  story:"Ya armaste toda la parte invisible del documento. Ahora necesitás el lugar donde va a vivir todo lo que un visitante realmente va a ver.",
+  why:"Todo lo de &lt;head&gt; es información para el navegador. Todo lo de &lt;body&gt; es para las personas: títulos, textos, imágenes, botones. De acá en adelante, vas a trabajar casi todo el tiempo adentro de body.",
+  objective:"Después de &lt;/head&gt; y antes de &lt;/html&gt;, agregá &lt;body&gt;&lt;/body&gt; (todavía vacío).",
+  tip:"body va afuera de head, como hermano, no adentro. Los dos están adentro de html.",
+  hints:["body se agrega DESPUÉS de cerrar &lt;/head&gt;, no adentro.", "Por ahora podés dejarlo vacío: &lt;body&gt;\\n&lt;/body&gt;"],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n\n<!-- Agregá body acá -->\n\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;body&gt;", function(code,doc){ return !!doc.querySelector("body"); }),
+    h("Cerraste con &lt;/body&gt;", function(code){ return closes(code,"body"); })
+  ]
+},
+{
+  id:6, world:1, emoji:"🏆", title:"Desafío del Mundo 1: el esqueleto, sin ayuda", concept:"Repaso: Mundo 1 completo", xp:20,
+  story:"Un mundo nuevo empieza. Esta vez no hay ningún comentario que te diga dónde poner cada cosa: armá el esqueleto invisible completo, solo con la consigna.",
+  why:"Un desarrollador de verdad no arma el esqueleto de una página mirando un tutorial al lado con flechitas: lo arma porque entiende para qué sirve cada parte. Este nivel comprueba que de verdad entendiste el Mundo 1, no que memorizaste dónde apretar.",
+  objective:"Armá, desde cero, el esqueleto invisible completo de una página nueva: decile al navegador con qué reglas leerla, envolvé todo el documento en un único idioma declarado como español, dale un nombre a la pestaña del navegador, asegurate de que las tildes y la ñ se vean bien, y dejá preparado (todavía vacío) el lugar donde va a vivir el contenido que sí se ve.",
+  tip:"No te decimos qué etiqueta va en cada parte. Repasá en tu cabeza los niveles 1 a 5 (o volvé al mapa a mirarlos de nuevo) antes de pedir una pista.",
+  hints:["Son 5 elementos, en el mismo orden en que los fuiste aprendiendo en los niveles 1 a 5.", "El primero no lleva cierre y va siempre primero. Los otros 4 sí llevan cierre.", "Estructura completa: &lt;!DOCTYPE html&gt;&lt;html lang=\"es\"&gt;&lt;head&gt;&lt;meta charset=\"UTF-8\"&gt;&lt;title&gt;algo&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;/body&gt;&lt;/html&gt;"],
+  starter:"",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n\n</body>\n</html>",
+  checks:[
+    h("Escribiste &lt;!DOCTYPE html&gt;", function(code,doc){ return doc.doctype !== null; }),
+    h("&lt;html&gt; tiene lang=\"es\"", function(code,doc){ var el=doc.documentElement; return !!el && (el.getAttribute("lang")||"").toLowerCase()==="es"; }),
+    h("Cerraste con &lt;/html&gt;", function(code){ return closes(code,"html"); }),
+    h("Hay un &lt;head&gt; cerrado con &lt;/head&gt;", function(code,doc){ return !!doc.querySelector("head") && closes(code,"head"); }),
+    h("Hay &lt;meta charset=\"UTF-8\"&gt; dentro de head", function(code){ return /<meta[^>]*charset\s*=\s*["']utf-8["']/i.test(code); }),
+    h("Hay un &lt;title&gt; que no está vacío, cerrado con &lt;/title&gt;", function(code,doc){ return doc.title && doc.title.trim().length>0 && closes(code,"title"); }),
+    h("Hay un &lt;body&gt; cerrado con &lt;/body&gt;", function(code,doc){ return !!doc.querySelector("body") && closes(code,"body"); })
+  ]
+},
+
+{
+  id:7, world:2, emoji:"📢", title:"El título más importante", concept:"<h1>", xp:15,
+  story:"Tu Concierge todavía no dice nada. Necesita un título grande que diga, en una frase, de qué se trata.",
+  why:"h1 es el título más importante de la página: le dice a un visitante (y a buscadores como Google) de qué se trata todo esto en una sola frase. Por convención, cada página debería tener SOLO UNO.",
+  objective:"Adentro de &lt;body&gt;, escribí un &lt;h1&gt; con el nombre de tu asistente.",
+  tip:"h1 va adentro de body, no adentro de head. Solo debería haber un h1 por página.",
+  hints:["Estructura: &lt;h1&gt;El nombre de tu asistente&lt;/h1&gt;", "Tiene que tener texto adentro, no puede quedar vacío."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n\n  <!-- Agregá tu h1 acá -->\n\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;h1&gt; con texto adentro", function(code,doc){ var e=doc.querySelector("h1"); return !!e && e.textContent.trim().length>0; }),
+    h("Cerraste con &lt;/h1&gt;", function(code){ return closes(code,"h1"); })
+  ]
+},
+{
+  id:8, world:2, emoji:"✍️", title:"Un párrafo de texto normal", concept:"<p>", xp:15,
+  story:"El título ya está. Ahora contale a un visitante cuál es el problema que resuelve tu asistente.",
+  why:"La mayoría del texto real de cualquier sitio (noticias, redes sociales, tiendas) vive dentro de &lt;p&gt;. Es un bloque de texto normal, como un renglón de un cuaderno.",
+  objective:"Debajo de tu h1, agregá un &lt;p&gt; contando el problema que resuelve tu asistente.",
+  tip:"Podés tener varios p seguidos: cada uno es un bloque de texto separado.",
+  hints:["Estructura: &lt;p&gt;Tu texto acá&lt;/p&gt;", "Tiene que ir después del h1, adentro de body, con texto adentro."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n\n  <!-- Agregá tu p acá -->\n\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;p&gt; con texto adentro", function(code,doc){ var e=doc.querySelector("p"); return !!e && e.textContent.trim().length>0; }),
+    h("Cerraste con &lt;/p&gt;", function(code){ return closes(code,"p"); })
+  ]
+},
+{
+  id:9, world:2, emoji:"🪜", title:"Subtítulos con jerarquía", concept:"<h2> y <h3>", xp:15,
+  story:"Si h1 es el título del libro, ahora necesitás el título de un capítulo, y el de una sección dentro de ese capítulo.",
+  why:"Esta jerarquía no es solo estética: los lectores de pantalla arman un índice automático de la página usando el orden de los encabezados. Saltar de h1 directo a h3 sin h2 puede confundir a alguien que navega por voz.",
+  objective:"Agregá un &lt;h2&gt; (un subtítulo) y, más abajo, un &lt;h3&gt; (todavía más chico).",
+  tip:"El tamaño baja en este orden: h1 > h2 > h3. Cada uno es más chico que el anterior.",
+  hints:["h2 es más chico que h1: &lt;h2&gt;Reglas de mi asistente&lt;/h2&gt;", "h3 es más chico que h2: &lt;h3&gt;Ejemplos&lt;/h3&gt;"],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n\n  <!-- Agregá tu h2 y tu h3 acá -->\n\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <h2>Qué contesta</h2>\n  <h3>Ejemplos</h3>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;h2&gt;", function(code,doc){ return !!doc.querySelector("h2"); }),
+    h("Hay un &lt;h3&gt;", function(code,doc){ return !!doc.querySelector("h3"); }),
+    h("Cerraste &lt;/h2&gt; y &lt;/h3&gt;", function(code){ return closes(code,"h2") && closes(code,"h3"); })
+  ]
+},
+{
+  id:10, world:2, emoji:"🗂️", title:"Agrupar lo que va junto", concept:"<section>", xp:15,
+  story:"Tu h2 y tu h3 están sueltos por la página. Agrupalos para que quede claro que pertenecen a la misma idea.",
+  why:"section agrupa contenido relacionado, como los capítulos de un libro. Ayuda a organizar el código para vos (y para cualquiera que lo lea después), y le da estructura a herramientas de accesibilidad.",
+  objective:"Envolvé tu h2 y tu h3 dentro de una etiqueta &lt;section&gt;: agregá &lt;section&gt; antes del h2, y su cierre &lt;/section&gt; después del h3.",
+  tip:"section es una etiqueta contenedora: todo lo que agrupa va ENTRE su apertura y su cierre.",
+  hints:["Estructura: &lt;section&gt;...tu h2 y lo que sigue...&lt;/section&gt;", "No cambia cómo se ve la página; agrupa el contenido para que tenga sentido estructural."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n\n  <!-- Envolvé el h2 y el h3 en un section -->\n  <h2>Qué contesta</h2>\n  <h3>Ejemplos</h3>\n\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n  </section>\n</body>\n</html>",
+  checks:[
+    h("Hay una &lt;section&gt;", function(code,doc){ return !!doc.querySelector("section"); }),
+    h("El &lt;h2&gt; está adentro de la section", function(code,doc){ var s=doc.querySelector("section"); return !!s && !!s.querySelector("h2"); }),
+    h("Cerraste con &lt;/section&gt;", function(code){ return closes(code,"section"); })
+  ]
+},
+{
+  id:11, world:2, emoji:"🏆", title:"Desafío del Mundo 2: contenido visible, sin ayuda", concept:"Repaso: Mundo 2 completo", xp:25,
+  story:"Tu asistente todavía no muestra nada de lo que aprendiste en este mundo. Mostralo vos, sin que te digamos qué etiqueta usar en cada parte.",
+  why:"Esto es exactamente lo que vas a tener que hacer en tu proyecto real: nadie te va a dejar un comentario en el código diciendo 'poné un h1 acá'. Vas a tener que decidir vos qué etiqueta corresponde a cada tipo de contenido.",
+  objective:"Hacé que tu página muestre, de arriba hacia abajo: un título principal enorme con el nombre de tu asistente, un texto explicando qué problema resuelve, y más abajo — agrupado como una sola unidad — un apartado que tenga adentro un subtítulo y, todavía más chico, otro subtítulo dentro de ese apartado.",
+  tip:"Son 4 etiquetas de contenido más 1 etiqueta que agrupa. Si no te acordás los nombres exactos, pensá en el tamaño: hay uno enorme, uno mediano, y uno chico, más un párrafo de texto normal.",
+  hints:["El título enorme y el párrafo son las primeras dos etiquetas que aprendiste en este mundo.", "El subtítulo mediano y el más chico van, los dos, adentro de la etiqueta que agrupa.", "Estructura: &lt;h1&gt;...&lt;/h1&gt;&lt;p&gt;...&lt;/p&gt;&lt;section&gt;&lt;h2&gt;...&lt;/h2&gt;&lt;h3&gt;...&lt;/h3&gt;&lt;/section&gt;"],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n  </section>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;h1&gt; con texto, cerrado", function(code,doc){ var e=doc.querySelector("h1"); return !!e && e.textContent.trim().length>0 && closes(code,"h1"); }),
+    h("Hay un &lt;p&gt; con texto, cerrado", function(code,doc){ var e=doc.querySelector("p"); return !!e && e.textContent.trim().length>0 && closes(code,"p"); }),
+    h("Hay una &lt;section&gt; cerrada", function(code,doc){ return !!doc.querySelector("section") && closes(code,"section"); }),
+    h("El &lt;h2&gt; y el &lt;h3&gt; están adentro de la section", function(code,doc){ var s=doc.querySelector("section"); return !!s && !!s.querySelector("h2") && !!s.querySelector("h3"); }),
+    h("Cerraste &lt;/h2&gt; y &lt;/h3&gt;", function(code){ return closes(code,"h2") && closes(code,"h3"); })
+  ]
+},
+
+{
+  id:12, world:3, emoji:"🔸", title:"Una lista sin orden importante", concept:"<ul> + <li>", xp:15,
+  story:"Tu asistente tiene varias reglas. Ninguna es 'la primera' ni 'la última': son un conjunto.",
+  why:"Cuando algo es una colección de ítems sin un orden importante (reglas, características), una lista con viñetas lo deja clarísimo de un vistazo, mucho mejor que meterlo todo en un párrafo largo.",
+  objective:"Agregá una lista &lt;ul&gt; con al menos 3 &lt;li&gt; adentro, cada uno con una regla de tu asistente. Recordá: cada &lt;li&gt; se cierra con &lt;/li&gt; antes de abrir el siguiente, y recién al final va &lt;/ul&gt;.",
+  tip:"Cada li se abre y se cierra antes de pasar al siguiente: &lt;li&gt;uno&lt;/li&gt;&lt;li&gt;dos&lt;/li&gt;. Recién cuando terminaste todos los li, cerrás &lt;/ul&gt;.",
+  hints:["Estructura: &lt;ul&gt;&lt;li&gt;uno&lt;/li&gt;&lt;li&gt;dos&lt;/li&gt;&lt;li&gt;tres&lt;/li&gt;&lt;/ul&gt;", "Necesitás al menos 3 &lt;li&gt; adentro del mismo ul."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n\n    <!-- Agregá tu ul con al menos 3 li -->\n\n  </section>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n  </section>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;ul&gt; con al menos 3 &lt;li&gt;", function(code,doc){ var e=doc.querySelector("ul"); return !!e && e.querySelectorAll("li").length>=3; }),
+    h("Cerraste &lt;/ul&gt; y los 3 &lt;/li&gt;", function(code){ return closes(code,"ul") && closesCount(code,"li")>=3; })
+  ]
+},
+{
+  id:13, world:3, emoji:"🔢", title:"Cuando el orden sí importa", concept:"<ol> + <li>", xp:15,
+  story:"Ahora contá los pasos que sigue tu asistente para responder. Acá el orden SÍ es importante: primero uno, después el otro.",
+  why:"Cuando el orden importa (pasos de una receta, instrucciones), usás ol en vez de ul: el navegador numera automáticamente, y si agregás un paso en el medio, la numeración se reacomoda sola.",
+  objective:"Agregá una lista &lt;ol&gt; con al menos 3 &lt;li&gt; adentro, contando los pasos que sigue tu asistente. Igual que con ul: cada &lt;li&gt; cierra antes del siguiente, y &lt;/ol&gt; va al final.",
+  tip:"ol se escribe casi igual que ul (cada li se abre y cierra antes del siguiente), solo cambia el nombre de la etiqueta contenedora.",
+  hints:["Estructura: &lt;ol&gt;&lt;li&gt;paso 1&lt;/li&gt;&lt;li&gt;paso 2&lt;/li&gt;&lt;li&gt;paso 3&lt;/li&gt;&lt;/ol&gt;", "Necesitás al menos 3 &lt;li&gt; adentro del mismo ol."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n\n    <!-- Agregá tu ol con al menos 3 li -->\n\n  </section>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;ol&gt; con al menos 3 &lt;li&gt;", function(code,doc){ var e=doc.querySelector("ol"); return !!e && e.querySelectorAll("li").length>=3; }),
+    h("Cerraste &lt;/ol&gt; y los 3 &lt;/li&gt;", function(code){ return closes(code,"ol") && closesCount(code,"li")>=6; })
+  ]
+},
+{
+  id:14, world:3, emoji:"🏆", title:"Desafío del Mundo 3: listas, sin ayuda", concept:"Repaso: Mundo 3 completo", xp:20,
+  story:"Tu asistente tiene reglas y pasos, pero todavía están sueltos. Organizalos vos, sin consigna paso a paso.",
+  why:"Elegir entre lista con o sin orden importante es una decisión real que vas a tomar todo el tiempo al escribir contenido: pensar '¿esto tiene un orden importante o no?' vale más que memorizar el nombre de la etiqueta.",
+  objective:"Adentro de tu section, comunicá dos cosas distintas: un conjunto de al menos 3 reglas de tu asistente donde el orden NO importa, y una secuencia de al menos 3 pasos donde el orden SÍ importa.",
+  tip:"Son dos listas distintas, una al lado de la otra, cada una con al menos 3 ítems adentro.",
+  hints:["Para lo que no tiene orden importante, es la misma lista con viñetas que usaste antes.", "Para los pasos donde el orden importa, es la lista numerada.", "Cada ítem de cualquier lista se abre y cierra antes del siguiente; la lista se cierra al final, después de todos sus ítems."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n  </section>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;ul&gt; con al menos 3 &lt;li&gt;, cerrados", function(code,doc){ var e=doc.querySelector("ul"); return !!e && e.querySelectorAll("li").length>=3 && closes(code,"ul"); }),
+    h("Hay un &lt;ol&gt; con al menos 3 &lt;li&gt;, cerrados", function(code,doc){ var e=doc.querySelector("ol"); return !!e && e.querySelectorAll("li").length>=3 && closes(code,"ol"); }),
+    h("En total cerraste al menos 6 &lt;li&gt;", function(code){ return closesCount(code,"li")>=6; })
+  ]
+},
+
+{
+  id:15, world:4, emoji:"🔗", title:"Conectar con el resto de internet", concept:"<a href=\"...\">", xp:15,
+  story:"Tu página vive sola por ahora. Un enlace es lo que la conecta con cualquier otra página de internet.",
+  why:"href es un atributo: información extra, entre comillas, que le dice al enlace A DÓNDE ir. Sin href, un &lt;a&gt; no lleva a ningún lado.",
+  objective:"Agregá un &lt;a&gt; con href apuntando a cualquier dirección que empiece con http.",
+  tip:"La dirección va entre comillas, adentro de la etiqueta de apertura: href=\"https://...\"",
+  hints:["Estructura: &lt;a href=\"https://www.planetaryschool.edu.ar\"&gt;Texto del enlace&lt;/a&gt;", "El href tiene que empezar con http:// o https://"],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n\n  <!-- Agregá tu enlace acá -->\n\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;a&gt; con href que empieza con http", function(code,doc){ var a=doc.querySelector("a[href]"); return !!a && /^https?:\/\//i.test(a.getAttribute("href")||""); }),
+    h("Cerraste con &lt;/a&gt;", function(code){ return closes(code,"a"); })
+  ]
+},
+{
+  id:16, world:4, emoji:"🪟", title:"Abrir en una pestaña nueva", concept:"target=\"_blank\"", xp:15,
+  story:"Ese enlace, tal como está, reemplaza tu página apenas alguien hace clic. A veces no querés que se 'pierdan' de tu sitio.",
+  why:"target=\"_blank\" abre el enlace en una pestaña nueva, dejando la tuya abierta de fondo. Es otro atributo, igual que href: información extra adentro de la etiqueta.",
+  objective:"Agregále a tu &lt;a&gt; el atributo target=\"_blank\".",
+  tip:"Un mismo enlace puede tener varios atributos, uno al lado del otro: href=\"...\" target=\"_blank\"",
+  hints:["Se agrega adentro de la misma etiqueta de apertura: &lt;a href=\"...\" target=\"_blank\"&gt;", "El valor va entre comillas y con guion bajo: \"_blank\", no \"blank\" ni \"Blank\"."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <!-- Agregá target=\"_blank\" a este enlace -->\n  <a href=\"https://www.planetaryschool.edu.ar\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[ h("El enlace tiene target=\"_blank\"", function(code,doc){ return !!doc.querySelector('a[target="_blank"]'); }) ]
+},
+{
+  id:17, world:4, emoji:"🏆", title:"Desafío del Mundo 4: conectar, sin ayuda", concept:"Repaso: Mundo 4 completo", xp:20,
+  story:"Tu página vive sola todavía. Conectala con el resto de internet, sin que te digamos qué atributo usar.",
+  why:"Casi cualquier sitio real tiene enlaces salientes. Saber conectar tu página con otras, sin que el visitante pierda la tuya de vista, es una decisión de diseño real, no solo sintaxis.",
+  objective:"Agregá una forma de que un visitante pueda salir de tu página hacia otro sitio relacionado con Planetary, pero sin que tu página desaparezca de su pantalla al hacer clic.",
+  tip:"Son dos cosas en la misma etiqueta: una que dice A DÓNDE ir, y otra que dice CÓMO abrirla.",
+  hints:["La etiqueta que conecta con otra página es la misma que usaste para el sitio de Planetary.", "El atributo que evita que tu página desaparezca es el mismo que usaste para abrir en pestaña nueva.", "Estructura: &lt;a href=\"https://...\" target=\"_blank\"&gt;texto&lt;/a&gt;"],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;a&gt; con href que empieza con http, cerrado", function(code,doc){ var a=doc.querySelector("a[href]"); return !!a && /^https?:\/\//i.test(a.getAttribute("href")||"") && closes(code,"a"); }),
+    h("Tiene target=\"_blank\"", function(code,doc){ return !!doc.querySelector('a[target="_blank"]'); })
+  ]
+},
+
+{
+  id:18, world:5, emoji:"💪", title:"Marcar lo importante", concept:"<strong>", xp:15,
+  story:"Hay un dato en tu página que no querés que nadie se pierda.",
+  why:"strong pone el texto en negrita, pero no es solo estética: es una etiqueta semántica, o sea que le dice al navegador (y a un lector de pantalla) 'esto es importante', y muchos lectores de pantalla cambian el tono de voz al leerlo.",
+  objective:"Adentro de algún &lt;p&gt;, marcá una palabra o frase con &lt;strong&gt;.",
+  tip:"strong va ADENTRO de un párrafo, envolviendo solo la parte que querés resaltar, no el párrafo entero necesariamente.",
+  hints:["Ejemplo: &lt;p&gt;Esto es &lt;strong&gt;muy importante&lt;/strong&gt;.&lt;/p&gt;", "Tiene que tener texto adentro del strong, no puede quedar vacío."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n\n  <!-- Agregá un párrafo nuevo con algo en strong -->\n\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;strong&gt; con texto", function(code,doc){ var e=doc.querySelector("strong"); return !!e && e.textContent.trim().length>0; }),
+    h("Cerraste con &lt;/strong&gt;", function(code){ return closes(code,"strong"); })
+  ]
+},
+{
+  id:19, world:5, emoji:"🎭", title:"Dar énfasis al leer", concept:"<em>", xp:15,
+  story:"Ahora hay una frase que querés que se lea con un tono distinto, como si la remarcaras al hablar.",
+  why:"em pone el texto en cursiva, y también es semántico: significa 'énfasis', no solo 'letra inclinada'. Es la diferencia entre decir algo normal y decirlo remarcando el tono.",
+  objective:"Marcá otra frase o palabra con &lt;em&gt;.",
+  tip:"em, igual que strong, va adentro de un párrafo u otro texto, envolviendo solo la parte a resaltar.",
+  hints:["Ejemplo: &lt;p&gt;Leelo &lt;em&gt;con atención&lt;/em&gt;.&lt;/p&gt;", "Necesitás texto adentro del em, no vacío."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n\n  <!-- Agregá un párrafo con algo en em -->\n\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;em&gt; con texto", function(code,doc){ var e=doc.querySelector("em"); return !!e && e.textContent.trim().length>0; }),
+    h("Cerraste con &lt;/em&gt;", function(code){ return closes(code,"em"); })
+  ]
+},
+{
+  id:20, world:5, emoji:"🔎", title:"Letra chica para lo secundario", concept:"<small>", xp:15,
+  story:"Querés dejar un dato de autoría, pero sin que compita visualmente con el contenido principal.",
+  why:"small reduce el tamaño del texto sin necesitar nada más. Se usa para créditos, aclaraciones o información secundaria — como la letra chica de un contrato, pero mucho más simple.",
+  objective:"Agregá un texto con &lt;small&gt; diciendo quién hizo la página.",
+  tip:"small no necesita estar adentro de un p, puede ir solo.",
+  hints:["Ejemplo: &lt;small&gt;Hecho por un alumno de Planetary&lt;/small&gt;", "Necesitás texto adentro, no vacío."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n\n  <!-- Agregá tu small acá -->\n\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;small&gt; con texto", function(code,doc){ var e=doc.querySelector("small"); return !!e && e.textContent.trim().length>0; }),
+    h("Cerraste con &lt;/small&gt;", function(code){ return closes(code,"small"); })
+  ]
+},
+{
+  id:21, world:5, emoji:"➖", title:"Separar bloques de contenido", concept:"<hr>", xp:15,
+  story:"Tu página ya tiene varias partes distintas mezcladas visualmente. Separalas.",
+  why:"hr traza una línea horizontal que separa visualmente contenido que no está relacionado, como un corte entre dos temas distintos.",
+  objective:"Agregá un &lt;hr&gt; en algún lugar de tu página.",
+  tip:"hr no lleva etiqueta de cierre, es una sola línea, como DOCTYPE o meta.",
+  hints:["Se escribe solo: &lt;hr&gt;", "Podés ponerlo, por ejemplo, antes del section."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n\n  <!-- Agregá un hr acá -->\n\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[ h("Hay al menos un &lt;hr&gt;", function(code,doc){ return !!doc.querySelector("hr"); }) ]
+},
+{
+  id:22, world:5, emoji:"🏆", title:"Desafío del Mundo 5: énfasis, sin ayuda", concept:"Repaso: Mundo 5 completo", xp:25,
+  story:"Toda tu página se lee con el mismo tono, plano, sin ningún matiz. Dale variedad, sin consigna paso a paso.",
+  why:"Cuatro formas distintas de dar énfasis, cada una con un uso apropiado, es exactamente lo que separa un texto que se lee bien de uno que es un bloque gris sin jerarquía visual.",
+  objective:"En algún lugar de tu página: marcá un dato que no querés que nadie se pierda, escribí una frase que se lea con un tono distinto (como remarcándola al hablar), agregá un crédito de autoría en letra más chica que el resto, y separá con una línea el contenido anterior del que sigue.",
+  tip:"Son 4 etiquetas distintas, cada una para un propósito distinto: importancia, énfasis de tono, texto secundario, y separador visual.",
+  hints:["'Que no se pierdan' = negrita semántica. 'Tono distinto' = cursiva semántica.", "'Letra más chica' es la etiqueta que reduce el tamaño. 'Separar con una línea' es la única de las 4 que no lleva cierre.", "Etiquetas: &lt;strong&gt;, &lt;em&gt;, &lt;small&gt;, &lt;hr&gt;"],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;strong&gt; con texto, cerrado", function(code,doc){ var e=doc.querySelector("strong"); return !!e && e.textContent.trim().length>0 && closes(code,"strong"); }),
+    h("Hay un &lt;em&gt; con texto, cerrado", function(code,doc){ var e=doc.querySelector("em"); return !!e && e.textContent.trim().length>0 && closes(code,"em"); }),
+    h("Hay un &lt;small&gt; con texto, cerrado", function(code,doc){ var e=doc.querySelector("small"); return !!e && e.textContent.trim().length>0 && closes(code,"small"); }),
+    h("Hay al menos un &lt;hr&gt;", function(code,doc){ return !!doc.querySelector("hr"); })
+  ]
+},
+
+{
+  id:23, world:6, emoji:"💬", title:"Citar tal cual, palabra por palabra", concept:"<blockquote>", xp:20,
+  story:"En la Clase 1 conseguiste que una IA inventara algo. Ahora citá esa frase inventada, tal cual la dijo.",
+  why:"blockquote se usa para citar algo dicho por otra persona (o, en este caso, por otra IA) exactamente como lo dijo, sin cambiar una palabra. Es una forma de dar crédito honesto de quién dijo qué.",
+  objective:"Agregá una cita con &lt;blockquote&gt;, con el texto adentro, y no te olvides de cerrarla con &lt;/blockquote&gt;.",
+  tip:"blockquote es un contenedor: el texto citado va entre su apertura y su cierre.",
+  hints:["Ejemplo: &lt;blockquote&gt;Planetary tiene 12 Microislas.&lt;/blockquote&gt;", "Necesitás texto adentro, no vacío."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n\n  <!-- Agregá tu blockquote acá -->\n\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;blockquote&gt; con texto", function(code,doc){ var e=doc.querySelector("blockquote"); return !!e && e.textContent.trim().length>0; }),
+    h("Cerraste con &lt;/blockquote&gt;", function(code){ return closes(code,"blockquote"); })
+  ]
+},
+{
+  id:24, world:6, emoji:"🖼️", title:"Una imagen, con descripción", concept:"<img src, alt>", xp:20,
+  story:"Un ícono le da identidad visual a tu asistente. Pero una imagen sola no alcanza: alguien que no puede verla necesita saber qué es.",
+  why:"src le dice al navegador de dónde traer la imagen. alt describe la imagen para quien no puede verla (por ejemplo, con un lector de pantalla), y también aparece escrito si la imagen no llega a cargar. Sin alt, esa persona se queda sin esa información.",
+  objective:"Agregá una &lt;img&gt; con src (ya te la dejamos armada) y alt describiendo la imagen.",
+  tip:"Ya tenés el src armado con un ícono que funciona sin depender de internet. Vos completá el alt.",
+  hints:["El alt va entre comillas, adentro de la etiqueta: alt=\"Ícono de mi asistente\"", "No puede quedar vacío: alt=\"\" no cuenta."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n\n  <!-- Completá el alt de esta imagen -->\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"\">\n\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"Ícono del asistente\">\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[
+    h("Hay una &lt;img&gt;", function(code,doc){ return !!doc.querySelector("img"); }),
+    h("Tiene alt (no vacío)", function(code,doc){ var e=doc.querySelector("img"); return !!e && (e.getAttribute("alt")||"").trim().length>0; })
+  ]
+},
+{
+  id:25, world:6, emoji:"📏", title:"Controlar el tamaño sin deformar", concept:"img width", xp:20,
+  story:"La imagen se ve enorme, ocupa toda la pantalla. Necesitás achicarla.",
+  why:"width es otro atributo de img: controla el ancho. Si solo ponés width (sin height), el navegador calcula la altura solo, respetando la proporción real de la imagen. Si pusieras los dos con números que no coinciden, la imagen se vería estirada o achatada.",
+  objective:"Agregále a tu &lt;img&gt; el atributo width con un número de al menos 100.",
+  tip:"width va como cualquier otro atributo, entre comillas: width=\"150\". Sin 'px', solo el número.",
+  hints:["Ejemplo: width=\"150\"", "No le agregues height: dejando solo width, el navegador mantiene la proporción correcta."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <!-- Agregá width=\"150\" (o más) a esta imagen -->\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"Ícono del asistente\">\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"Ícono del asistente\" width=\"150\">\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  checks:[ h("El width es un número de al menos 100", function(code,doc){ var e=doc.querySelector("img"); if(!e) return false; var w=(e.getAttribute("width")||"").trim(); return /^[0-9]+$/.test(w) && parseInt(w,10)>=100; }) ]
+},
+{
+  id:26, world:6, emoji:"📌", title:"El cierre de la página", concept:"<footer>", xp:20,
+  story:"Toda página necesita un cierre claro: quién la hizo, y con qué reglas trabaja.",
+  why:"footer marca la información de cierre de la página (autoría, contacto, límites declarados). No cambia cómo se ve, pero le dice al navegador y a cualquier herramienta de accesibilidad 'esto es información de cierre', no contenido principal.",
+  objective:"Agregá un &lt;footer&gt; con tu nombre (o el de tu asistente) al final de la página.",
+  tip:"footer suele ir como lo último, justo antes de cerrar body.",
+  hints:["Ejemplo: &lt;footer&gt;Hecho por un alumno de Planetary School&lt;/footer&gt;", "Necesitás texto adentro, no vacío."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"Ícono del asistente\" width=\"150\">\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n\n  <!-- Agregá tu footer acá, al final -->\n\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"Ícono del asistente\" width=\"150\">\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n  <footer>Hecho por un alumno de Planetary School</footer>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;footer&gt; con texto", function(code,doc){ var e=doc.querySelector("footer"); return !!e && e.textContent.trim().length>0; }),
+    h("Cerraste con &lt;/footer&gt;", function(code){ return closes(code,"footer"); })
+  ]
+},
+{
+  id:27, world:6, emoji:"🏆", title:"Desafío del Mundo 6: cierre, sin ayuda", concept:"Repaso: Mundo 6 completo", xp:30,
+  story:"Última parada antes del desafío final. Cerrá tu página como se cierra un producto de verdad, sin consigna paso a paso.",
+  why:"Citar con honestidad, describir imágenes para quien no las puede ver, y dejar clara la autoría: son 3 hábitos de una página bien hecha, no solo 3 etiquetas sueltas.",
+  objective:"En algún lugar de tu página: citá textualmente algo que dijo una IA, agregá una imagen (ya armada, con su src) con una descripción para quien no la puede ver y con un tamaño razonable (ni gigante ni diminuta), y cerrá toda la página con un dato de quién la hizo.",
+  tip:"Son 3 etiquetas: una para citar, una para la imagen con dos atributos, y una para el cierre.",
+  hints:["Citar tal cual = blockquote. Cierre de autoría = footer, al final de body.", "La imagen necesita 'alt' (descripción) y 'width' (tamaño, un número de al menos 100).", "El src de la imagen ya te lo dejamos armado, no lo tenés que escribir de nuevo — buscalo en el nivel 19 si lo necesitás."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"Ícono del asistente\" width=\"150\">\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n  <footer>Hecho por un alumno de Planetary School</footer>\n</body>\n</html>",
+  checks:[
+    h("Hay un &lt;blockquote&gt; con texto, cerrado", function(code,doc){ var e=doc.querySelector("blockquote"); return !!e && e.textContent.trim().length>0 && closes(code,"blockquote"); }),
+    h("Hay una &lt;img&gt; con alt", function(code,doc){ var e=doc.querySelector("img"); return !!e && (e.getAttribute("alt")||"").trim().length>0; }),
+    h("El width de la imagen es un número de al menos 100", function(code,doc){ var e=doc.querySelector("img"); if(!e) return false; var w=(e.getAttribute("width")||"").trim(); return /^[0-9]+$/.test(w) && parseInt(w,10)>=100; }),
+    h("Hay un &lt;footer&gt; con texto, cerrado", function(code,doc){ var e=doc.querySelector("footer"); return !!e && e.textContent.trim().length>0 && closes(code,"footer"); })
+  ]
+},
+
+{
+  id:28, world:7, emoji:"⚔️", title:"El Oráculo Final: encontrá lo que está roto", concept:"Repaso de todo", xp:40,
+  story:"Llegaste al desafío final. Tu página está casi completa, pero se colaron 2 errores mientras la copiabas apurado. Encontralos y arreglalos vos, sin que te digamos cuáles son.",
+  why:"Un producto de verdad no se arma etiqueta por etiqueta con un tutorial al lado: se arma sabiendo por qué cada parte está ahí, y se revisa antes de publicarlo. Encontrar un error propio, sin que nadie te lo señale, es la habilidad más real de todas.",
+  objective:"Revisá tu página completa: le faltan 2 cosas que ya aprendiste en mundos anteriores. Usá los checks de la derecha para descubrir cuáles son, y arreglalos vos mismo.",
+  tip:"No te decimos cuáles son los 2 errores. Mirá los checks en rojo, uno por uno: cada uno te dice específicamente qué está mal.",
+  hints:["Uno de los errores es una etiqueta que quedó sin cerrar.", "El otro error es un atributo que falta en una etiqueta que ya usaste en el Mundo 4.", "Repasá los niveles 13 y 21 en el mapa si no te acordás cómo se escribían esas partes."],
+  starter:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"Ícono del asistente\" width=\"150\">\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\">Sitio de Planetary</a>\n  <footer>Hecho por un alumno de Planetary School\n</body>\n</html>",
+  solution:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mi Concierge</title>\n</head>\n<body>\n  <h1>El Conserje de la Isla</h1>\n  <p>Un asistente que ayuda a los alumnos nuevos a entender las reglas de Planetary.</p>\n  <p>Este dato es <strong>muy importante</strong>: nunca inventa sobre Planetary.</p>\n  <p>Leé esto <em>con atención</em> antes de usarlo.</p>\n  <small>Hecho por un alumno de Planetary School</small>\n  <hr>\n  <blockquote>Planetary tiene 12 Microislas, una por cada mes del año.</blockquote>\n  <img src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231F4E5F'/><text x='50' y='62' font-size='40' text-anchor='middle' fill='white'>P</text></svg>\" alt=\"Ícono del asistente\" width=\"150\">\n  <section>\n    <h2>Qué contesta</h2>\n    <h3>Ejemplos</h3>\n    <ul>\n      <li>Contesta sobre horarios</li>\n      <li>Contesta sobre Microislas</li>\n      <li>No inventa datos</li>\n    </ul>\n    <ol>\n      <li>Lee la pregunta</li>\n      <li>Busca en sus fuentes</li>\n      <li>Contesta o deriva</li>\n    </ol>\n  </section>\n  <a href=\"https://www.planetaryschool.edu.ar\" target=\"_blank\">Sitio de Planetary</a>\n  <footer>Hecho por un alumno de Planetary School</footer>\n</body>\n</html>",
+  checks:[
+    h("Esqueleto completo (DOCTYPE + html + head + body)", function(code,doc){ return doc.doctype!==null && !!doc.querySelector("head") && !!doc.querySelector("body"); }),
+    h("Hay un &lt;h1&gt; con texto", function(code,doc){ var e=doc.querySelector("h1"); return !!e && e.textContent.trim().length>0; }),
+    h("Hay al menos un &lt;p&gt; con texto", function(code,doc){ var e=doc.querySelector("p"); return !!e && e.textContent.trim().length>0; }),
+    h("Hay una lista (&lt;ul&gt; u &lt;ol&gt;) con al menos 2 &lt;li&gt;", function(code,doc){ var u=doc.querySelector("ul"), o=doc.querySelector("ol"); return (!!u && u.querySelectorAll("li").length>=2) || (!!o && o.querySelectorAll("li").length>=2); }),
+    h("Hay un &lt;a&gt; con target=\"_blank\"", function(code,doc){ return !!doc.querySelector('a[target="_blank"]'); }),
+    h("Hay una &lt;img&gt; con alt", function(code,doc){ var e=doc.querySelector("img"); return !!e && (e.getAttribute("alt")||"").trim().length>0; }),
+    h("Hay un &lt;footer&gt; con texto", function(code,doc){ var e=doc.querySelector("footer"); return !!e && e.textContent.trim().length>0; }),
+    h("Cerraste todas las etiquetas (&lt;/h1&gt;, &lt;/p&gt;, &lt;/a&gt;, &lt;/footer&gt;)", function(code){ return closes(code,"h1") && closes(code,"p") && closes(code,"a") && closes(code,"footer"); })
+  ]
+}
+];
+
+var BADGES = [
+  {id:"first", icon:"🌟", name:"Primer ladrillo", desc:"Completá tu primer nivel", check:function(s){ return Object.keys(s.done).length>=1; }},
+  {id:"w1", icon:"🏗️", name:"Cimientos firmes", desc:"Completá el Mundo 1", check:function(s){ return [1,2,3,4,5,6].every(function(i){return s.done[i];}); }},
+  {id:"w2", icon:"📝", name:"Primer contenido", desc:"Completá el Mundo 2", check:function(s){ return [7,8,9,10,11].every(function(i){return s.done[i];}); }},
+  {id:"w3", icon:"📋", name:"Organizador", desc:"Completá el Mundo 3", check:function(s){ return [12,13,14].every(function(i){return s.done[i];}); }},
+  {id:"w4", icon:"🔗", name:"Conectado", desc:"Completá el Mundo 4", check:function(s){ return [15,16,17].every(function(i){return s.done[i];}); }},
+  {id:"w5", icon:"✨", name:"Con estilo", desc:"Completá el Mundo 5", check:function(s){ return [18,19,20,21,22].every(function(i){return s.done[i];}); }},
+  {id:"w6", icon:"🖼️", name:"Página completa", desc:"Completá el Mundo 6", check:function(s){ return [23,24,25,26,27].every(function(i){return s.done[i];}); }},
+  {id:"perfect", icon:"💎", name:"Perfeccionista", desc:"Conseguí 3⭐ en un nivel", check:function(s){ return Object.keys(s.done).some(function(k){return s.done[k].stars===3;}); }},
+  {id:"oracle", icon:"⚔️", name:"Oráculo vencido", desc:"Completá el nivel final", check:function(s){ return !!s.done[28]; }}
+];
+
+var TOTAL_XP = LEVELS.reduce(function(sum,l){ return sum+l.xp; },0);
+
+var G = {done:{}, xp:0, currentId:null};
+try{
+  var saved = localStorage.getItem('htmlQuestState_v2');
+  if(saved){ G = JSON.parse(saved); }
+}catch(e){}
+function saveState(){ try{ localStorage.setItem('htmlQuestState_v2', JSON.stringify(G)); }catch(e){} }
+
+var hintUsed = {};
+var solutionUsed = {};
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(name).classList.add('active');
+  if(name==='map') renderMap();
+  if(name==='trophy') renderTrophy();
+  window.scrollTo(0,0);
+}
+function showTrophy(){ showScreen('trophy'); }
+
+function renderMap(){
+  var done = Object.keys(G.done).length;
+  document.getElementById('mapProgress').style.width = (done/LEVELS.length*100)+'%';
+  document.getElementById('xpFill').style.width = Math.min(100, G.xp/TOTAL_XP*100)+'%';
+  document.getElementById('xpCount').textContent = G.xp;
+  var body = document.getElementById('mapBody');
+  body.innerHTML = '';
+  WORLDS.forEach(function(w){
+    var wl = LEVELS.filter(function(l){ return l.world===w.id; });
+    var sec = document.createElement('div');
+    sec.className = 'world-section';
+    sec.innerHTML = '<div class="world-label" style="border-color:'+w.color+';color:'+w.color+';">'+w.emoji+' '+w.name+'</div><div class="levels-grid" id="wg'+w.id+'"></div>';
+    body.appendChild(sec);
+    var grid = sec.querySelector('#wg'+w.id);
+    wl.forEach(function(lv){
+      var d = G.done[lv.id];
+      var locked = lv.id>1 && !G.done[lv.id-1];
+      var stars = d ? d.stars : 0;
+      var card = document.createElement('div');
+      card.className = 'lvl-card'+(d?' done':'')+(locked?' locked':'');
+      if(d) card.style.borderColor = w.color;
+      var starsHtml = [1,2,3].map(function(i){ return '<span class="star-i'+(i<=stars?' on':'')+'">'+(i<=stars?'⭐':'☆')+'</span>'; }).join('');
+      card.innerHTML =
+        '<div class="lvl-badge">+'+lv.xp+' XP</div>'+
+        '<div class="lvl-emoji">'+lv.emoji+'</div>'+
+        '<div class="lvl-num">NIVEL '+lv.id+'</div>'+
+        '<div class="lvl-name">'+lv.title+'</div>'+
+        '<div class="lvl-concept">'+lv.concept+'</div>'+
+        '<div class="stars-row">'+starsHtml+'</div>'+
+        (locked ? '<div class="lock-note">🔒 Completá el nivel anterior</div>' : '');
+      if(!locked) card.addEventListener('click', function(){ loadLevel(lv.id); });
+      grid.appendChild(card);
+    });
+  });
+}
+
+var currentLevel = null;
+
+function loadLevel(id){
+  var lv = LEVELS.find(function(l){ return l.id===id; });
+  if(!lv) return;
+  currentLevel = lv;
+  G.currentId = id;
+  hintUsed[id] = false;
+  solutionUsed[id] = false;
+  document.getElementById('lhTitle').textContent = lv.emoji+' '+lv.title;
+  document.getElementById('lhConcept').textContent = lv.concept;
+  document.getElementById('lStory').innerHTML = lv.story;
+  document.getElementById('lWhy').innerHTML = lv.why;
+  document.getElementById('lObj').innerHTML = lv.objective;
+  document.getElementById('lTip').innerHTML = '💡 '+lv.tip;
+  var tests = document.getElementById('lTests');
+  tests.innerHTML = lv.checks.map(function(c,i){
+    return '<div class="tc-row" id="tc'+i+'"><span style="flex:1;">'+c.label+'</span><span class="tc-status" id="ts'+i+'">⬜</span></div>';
+  }).join('');
+  var saved = G.done[id];
+  document.getElementById('codeInput').value = (saved && saved.code) ? saved.code : lv.starter;
+  document.getElementById('termContent').innerHTML = '<div class="tl info">▶ Escribí tu código y hacé clic en COMPROBAR.</div>';
+  runPreview();
+  showScreen('level');
+}
+
+function checkPreviewEmpty(){
+  var iframe = document.getElementById('previewFrame');
+  var msg = document.getElementById('previewEmptyMsg');
+  if(!msg) return;
+  var visible = false;
+  try{
+    var doc = iframe.contentDocument;
+    var body = doc && doc.body;
+    visible = !!(body && body.innerText && body.innerText.trim().length > 0);
+  }catch(e){ visible = false; }
+  msg.style.display = visible ? 'none' : 'flex';
+}
+
+var debounceTimer = null;
+function runPreview(){
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(function(){
+    var code = document.getElementById('codeInput').value;
+    var iframe = document.getElementById('previewFrame');
+    var handler = function(){
+      iframe.removeEventListener('load', handler);
+      checkPreviewEmpty();
+    };
+    iframe.addEventListener('load', handler);
+    iframe.srcdoc = code;
+  }, 200);
+}
+document.getElementById('codeInput').addEventListener('input', runPreview);
+
+function runCode(){
+  var lv = currentLevel;
+  if(!lv) return;
+  var code = document.getElementById('codeInput').value;
+  var iframe = document.getElementById('previewFrame');
+  var handler = function(){
+    iframe.removeEventListener('load', handler);
+    checkPreviewEmpty();
+    var doc;
+    try{ doc = iframe.contentDocument; }catch(e){ doc = null; }
+    var results = lv.checks.map(function(c){
+      try{ return !!c.test(code, doc); }catch(e){ return false; }
+    });
+    results.forEach(function(r,i){
+      var row = document.getElementById('tc'+i);
+      var status = document.getElementById('ts'+i);
+      if(row){ row.classList.remove('pass','fail'); row.classList.add(r?'pass':'fail'); }
+      if(status){ status.textContent = r?'✅':'❌'; }
+    });
+    var passed = results.filter(function(r){return r;}).length;
+    var total = results.length;
+    var term = document.getElementById('termContent');
+    var html = '<div class="tl '+(passed===total?'ok':'warn')+'">📊 '+passed+'/'+total+' cumplidos</div>';
+    if(passed<total){
+      html += '<div class="tl info">Revisá los que quedaron en rojo a la derecha.</div>';
+    }
+    term.innerHTML = html;
+    G.done[lv.id] = G.done[lv.id] || null;
+    if(passed===total){
+      setTimeout(function(){ showResults(lv, true); }, 500);
+    }
+  };
+  iframe.addEventListener('load', handler);
+  iframe.srcdoc = code;
+}
+
+function showResults(lv, success){
+  var stars = solutionUsed[lv.id] ? 1 : (hintUsed[lv.id] ? 2 : 3);
+  var xpEarned = Math.round(lv.xp * (stars/3));
+  var prev = G.done[lv.id];
+  var prevStars = prev ? prev.stars : 0;
+  var prevXp = prev ? Math.round(lv.xp*(prevStars/3)) : 0;
+  if(!prev || stars>prevStars){
+    G.xp += (xpEarned - prevXp);
+    G.done[lv.id] = {stars:stars, code:document.getElementById('codeInput').value};
+    saveState();
+  }
+  var emojis = ['','😊','🎉','🏆'];
+  var titles = ['','¡Bien hecho!','¡Muy bien!','¡PERFECTO!'];
+  var subs = ['','Usaste la solución: revisalo de nuevo mañana sin mirarla.','Usaste una pista, casi perfecto.','Lo lograste sin pistas ni solución. 🎊'];
+  document.getElementById('resEmoji').textContent = emojis[stars];
+  document.getElementById('resTitle').textContent = titles[stars];
+  document.getElementById('resSub').textContent = subs[stars];
+  document.getElementById('resXP').textContent = '+'+xpEarned+' XP';
+  var sa = document.getElementById('resStars');
+  sa.innerHTML = '';
+  [1,2,3].forEach(function(s,i){
+    var sp = document.createElement('span');
+    sp.textContent = s<=stars ? '⭐' : '☆';
+    sp.className = 'sa';
+    sp.style.animationDelay = (i*.3)+'s';
+    if(s>stars) sp.style.opacity = '.2';
+    sa.appendChild(sp);
+  });
+  document.getElementById('resTable').innerHTML =
+    '<div class="rt-row"><span>Nivel</span><span style="color:var(--gold)">'+lv.title+'</span></div>'+
+    '<div class="rt-row"><span>Estrellas</span><span>'+'⭐'.repeat(stars)+'</span></div>'+
+    '<div class="rt-row"><span>XP ganados</span><span style="color:var(--gold)">+'+xpEarned+'</span></div>'+
+    '<div class="rt-row"><span>XP total</span><span style="color:var(--cyan)">'+G.xp+'</span></div>';
+  var nb = document.getElementById('nextBtn');
+  var next = LEVELS.find(function(l){ return l.id===lv.id+1; });
+  if(next){ nb.textContent='SIGUIENTE ▶'; nb.onclick=function(){ loadLevel(next.id); }; }
+  else{ nb.textContent='🏆 VER LOGROS'; nb.onclick=function(){ showTrophy(); }; }
+  showScreen('results');
+}
+
+function renderTrophy(){
+  document.getElementById('trophyXP').textContent = G.xp;
+  document.getElementById('trophyMax').textContent = TOTAL_XP;
+  var grid = document.getElementById('badgesGrid');
+  grid.innerHTML = '';
+  BADGES.forEach(function(b){
+    var earned = b.check(G);
+    var card = document.createElement('div');
+    card.className = 'badge-card'+(earned?' earned':'');
+    card.innerHTML = '<span class="badge-icon">'+(earned?b.icon:'🔒')+'</span><div class="badge-name">'+b.name+'</div><div class="badge-desc">'+b.desc+'</div>';
+    grid.appendChild(card);
+  });
+}
+
+function openHint(){
+  var lv = currentLevel;
+  if(!lv) return;
+  hintUsed[lv.id] = true;
+  document.getElementById('hintContent').innerHTML = lv.hints.map(function(hi,i){
+    return '<div class="hint-item"><strong>💡 Pista '+(i+1)+':</strong> '+hi+'</div>';
+  }).join('');
+  document.getElementById('hintModal').style.display = 'flex';
+}
+function closeHint(){ document.getElementById('hintModal').style.display = 'none'; }
+function openSolution(){
+  var lv = currentLevel;
+  if(!lv) return;
+  solutionUsed[lv.id] = true;
+  document.getElementById('solContent').textContent = lv.solution;
+  document.getElementById('solutionModal').style.display = 'flex';
+}
+function closeSolution(){ document.getElementById('solutionModal').style.display = 'none'; }
+function copySolutionToEditor(){
+  var lv = currentLevel;
+  if(!lv) return;
+  document.getElementById('codeInput').value = lv.solution;
+  runPreview();
+  closeSolution();
+  document.getElementById('termContent').innerHTML = '<div class="tl warn">📋 Solución copiada. Estudiala y probá escribirla vos mismo/a en el próximo intento.</div>';
+}
+
+function resetGame(){
+  if(!confirm('¿Seguro que querés borrar todo tu progreso?')) return;
+  G = {done:{}, xp:0, currentId:null};
+  saveState();
+  showScreen('map');
+}
+
+function jumpToLevel(){
+  var max = LEVELS.length;
+  var input = prompt('¿En qué nivel te habías quedado la clase pasada? Escribí un número del 1 al '+max+'.\n\nOjo: esto va a marcar todos los niveles ANTERIORES a ese como completados (con 2 estrellas, ya que no sabemos cómo los hiciste), para que puedas seguir jugando desde donde ibas sin perder tiempo repitiendo todo.');
+  if(input===null) return;
+  var n = parseInt(input,10);
+  if(isNaN(n) || n<1 || n>max){ alert('Poné un número entre 1 y '+max+'.'); return; }
+  for(var i=1;i<n;i++){
+    if(!G.done[i]){
+      var lv = LEVELS.find(function(l){ return l.id===i; });
+      if(!lv) continue;
+      G.done[i] = {stars:2, code:lv.solution};
+      G.xp += Math.round(lv.xp * (2/3));
+    }
+  }
+  saveState();
+  renderMap();
+  var target = LEVELS.find(function(l){ return l.id===n; });
+  if(target) loadLevel(n);
+}
+
+function createStars(){
+  var c = document.getElementById('stars-bg');
+  for(var i=0;i<80;i++){
+    var s = document.createElement('div');
+    s.className = 'star';
+    var sz = Math.random()*2+.5;
+    s.style.cssText = 'width:'+sz+'px;height:'+sz+'px;left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-duration:'+(2+Math.random()*5)+'s;animation-delay:'+(Math.random()*5)+'s;';
+    c.appendChild(s);
+  }
+}
+
+document.querySelectorAll('.modal-overlay').forEach(function(m){
+  m.addEventListener('click', function(e){ if(e.target===m) m.style.display='none'; });
+});
+
+function on(id, fn){
+  var el = document.getElementById(id);
+  if(el) el.addEventListener('click', fn);
+  else console.error('HTML Quest: no encontré el botón con id', id);
+}
+on('btnStart', function(){ showScreen('map'); });
+on('btnIntroTrophy', function(){ showTrophy(); });
+on('btnMapMenu', function(){ showScreen('intro'); });
+on('btnMapTrophy', function(){ showTrophy(); });
+on('btnBackToMap', function(){ showScreen('map'); });
+on('btnHint', function(){ openHint(); });
+on('btnSolution', function(){ openSolution(); });
+on('runBtn', function(){ runCode(); });
+on('btnResultsMap', function(){ showScreen('map'); });
+on('btnTrophyMap', function(){ showScreen('map'); });
+on('btnResetGame', function(){ resetGame(); });
+on('btnJumpLevel', function(){ jumpToLevel(); });
+on('btnHintClose', function(){ closeHint(); });
+on('btnCopySolution', function(){ copySolutionToEditor(); });
+on('btnSolutionClose', function(){ closeSolution(); });
+
+createStars();
+
+})();
+</script>
+</body>
+</html>
